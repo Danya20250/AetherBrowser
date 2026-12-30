@@ -11,6 +11,7 @@ captures/
 .cxx/
 *.apk
 !dist/AetherBrowser-1.9.0.apk
+!dist/AetherBrowser-1.10.0.apk
 *.aab
 *.ap_
 *.dex

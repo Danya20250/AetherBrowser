@@ -165,6 +165,7 @@ fun BrowserRoot(
     var magicLamp by remember { mutableIntStateOf(0) }
     var lampOrigin by remember { mutableStateOf(IntOffset.Zero) }
     var mediaDismissed by remember { mutableStateOf(false) }
+    var updateAvailable by remember { mutableStateOf<ReleaseInfo?>(null) }
 
     val tab = controller.activeTab
     val nowPlaying = controller.nowPlaying
@@ -185,6 +186,10 @@ fun BrowserRoot(
             }
             delay(2000)
         }
+    }
+
+    LaunchedEffect(Unit) {
+        updateAvailable = UpdateChecker.checkOnLaunch(context)
     }
 
     val density = androidx.compose.ui.platform.LocalDensity.current
@@ -806,10 +811,33 @@ fun BrowserRoot(
                     },
                     onBurn = {
                         burning = true
+                    },
+                    onOpenUrl = { url ->
+                        sheet = Sheet.NONE
+                        controller.newTab(url, activate = true)
+                        showHome = false
+                        addressText = url
                     }
                 )
                 Sheet.NONE -> Box(Modifier.fillMaxSize())
             }
+        }
+
+        updateAvailable?.let { release ->
+            UpdateDialog(
+                release = release,
+                currentVersion = UpdateChecker.currentVersion(context),
+                onDismiss = {
+                    Settings.dismissedUpdateTag = release.tag
+                    updateAvailable = null
+                },
+                onOpen = {
+                    updateAvailable = null
+                    controller.newTab(release.pageUrl, activate = true)
+                    showHome = false
+                    addressText = release.pageUrl
+                }
+            )
         }
 
         pendingDownload?.let { req ->

@@ -77,6 +77,15 @@ object Loc {
                 if (en) "File \"$name\" will be permanently deleted from the device."
                 else "El archivo \"$name\" se eliminará permanentemente del dispositivo."
             }
+            text.startsWith("Установлена версия ") -> {
+                val version = text.removePrefix("Установлена версия ")
+                if (en) "Installed version $version" else "Versión instalada $version"
+            }
+            text.startsWith("Версия ") && text.contains(" · у вас ") -> {
+                val version = text.removePrefix("Версия ").substringBefore(" · у вас ")
+                val current = text.substringAfter(" · у вас ")
+                if (en) "Version $version · you have $current" else "Versión $version · tienes $current"
+            }
             text == "Привет" -> if (en) "Hello" else "Hola"
             Regex("^\\d+ (мин|ч|дн)$").matches(text) -> {
                 val n = text.substringBefore(" ")
@@ -216,6 +225,19 @@ private val EN = mapOf(
     "Как сайты отображаются в браузере" to "How pages are displayed",
     "очищается каждый час" to "cleared hourly",
     "сбрасываются раз в сутки" to "reset daily",
+    // Обновления
+    "Обновления" to "Updates",
+    "ОБНОВЛЕНИЯ" to "UPDATES",
+    "Выключено" to "Off",
+    "Раз в день" to "Once a day",
+    "Раз в неделю" to "Once a week",
+    "Проверить обновления" to "Check for updates",
+    "Проверяю…" to "Checking…",
+    "У вас последняя версия" to "You have the latest version",
+    "Не удалось проверить обновления" to "Could not check for updates",
+    "Доступно обновление" to "Update available",
+    "Что нового" to "What's new",
+    "Позже" to "Later",
     // Onboarding
     "Пропустить" to "Skip",
     "Дальше" to "Next",
@@ -367,6 +389,18 @@ private val ES = mapOf(
     "Как сайты отображаются в браузере" to "Cómo se muestran las páginas",
     "очищается каждый час" to "se borra cada hora",
     "сбрасываются раз в сутки" to "se reinician una vez al día",
+    "Обновления" to "Actualizaciones",
+    "ОБНОВЛЕНИЯ" to "ACTUALIZACIONES",
+    "Выключено" to "Desactivado",
+    "Раз в день" to "Una vez al día",
+    "Раз в неделю" to "Una vez a la semana",
+    "Проверить обновления" to "Buscar actualizaciones",
+    "Проверяю…" to "Comprobando…",
+    "У вас последняя версия" to "Tienes la última versión",
+    "Не удалось проверить обновления" to "No se pudieron buscar actualizaciones",
+    "Доступно обновление" to "Actualización disponible",
+    "Что нового" to "Novedades",
+    "Позже" to "Más tarde",
     "Пропустить" to "Omitir",
     "Дальше" to "Siguiente",
     "Сохранить имя" to "Guardar nombre",

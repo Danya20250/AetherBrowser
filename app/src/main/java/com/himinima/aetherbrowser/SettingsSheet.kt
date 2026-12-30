@@ -32,12 +32,19 @@ import com.himinima.aetherbrowser.data.HeaderHoldAction
 import com.himinima.aetherbrowser.data.HistoryStore
 import com.himinima.aetherbrowser.data.SearchEngine
 import com.himinima.aetherbrowser.data.Settings
+import com.himinima.aetherbrowser.data.UpdateFrequency
 import com.himinima.aetherbrowser.net.AdBlocker
 import com.himinima.aetherbrowser.ui.*
+import kotlinx.coroutines.launch
 
 @Composable
-fun SettingsSheet(onDismiss: () -> Unit, onBurn: () -> Unit) {
+fun SettingsSheet(
+    onDismiss: () -> Unit,
+    onBurn: () -> Unit,
+    onOpenUrl: (String) -> Unit = {}
+) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
     var engine by remember { mutableStateOf(Settings.engine) }
     var headerBtn by remember { mutableStateOf(Settings.headerButton) }
@@ -57,7 +64,23 @@ fun SettingsSheet(onDismiss: () -> Unit, onBurn: () -> Unit) {
     var homeBookmarks by remember { mutableStateOf(Settings.homepageShowsBookmarks) }
     var translateTarget by remember { mutableStateOf(Settings.translateTarget) }
     var appLanguage by remember { mutableStateOf(Settings.appLanguage) }
+    var updateFrequency by remember { mutableStateOf(Settings.updateFrequency) }
+    var checkingUpdates by remember { mutableStateOf(false) }
+    var availableUpdate by remember { mutableStateOf<ReleaseInfo?>(null) }
     var confirmWipe by remember { mutableStateOf(false) }
+    val currentVersion = remember { UpdateChecker.currentVersion(context) }
+
+    availableUpdate?.let { release ->
+        UpdateDialog(
+            release = release,
+            currentVersion = currentVersion,
+            onDismiss = { availableUpdate = null },
+            onOpen = {
+                availableUpdate = null
+                onOpenUrl(release.pageUrl)
+            }
+        )
+    }
 
     if (confirmWipe) {
         AlertDialog(
@@ -274,6 +297,81 @@ fun SettingsSheet(onDismiss: () -> Unit, onBurn: () -> Unit) {
                 }
             }
 
+            // Обновления
+            SettingLabel("Обновления")
+            SettingCard {
+                UpdateFrequency.entries.forEachIndexed { i, frequency ->
+                    if (i > 0) DividerLine(Modifier.padding(start = 14.dp))
+                    ChoiceRow(
+                        title = when (frequency) {
+                            UpdateFrequency.OFF -> "Выключено"
+                            UpdateFrequency.DAILY -> "Раз в день"
+                            UpdateFrequency.WEEKLY -> "Раз в неделю"
+                        },
+                        selected = updateFrequency == frequency
+                    ) {
+                        updateFrequency = frequency
+                        Settings.updateFrequency = frequency
+                    }
+                }
+                DividerLine(Modifier.padding(start = 14.dp))
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable(enabled = !checkingUpdates) {
+                            if (!checkingUpdates) {
+                                checkingUpdates = true
+                                scope.launch {
+                                    val result = UpdateChecker.check(context)
+                                    Settings.lastUpdateCheckAt = System.currentTimeMillis()
+                                    checkingUpdates = false
+                                    result.onSuccess { release ->
+                                        if (UpdateChecker.isNewer(release.version, currentVersion)) {
+                                            Settings.dismissedUpdateTag = ""
+                                            availableUpdate = release
+                                        } else {
+                                            android.widget.Toast.makeText(
+                                                context,
+                                                Loc.translate("У вас последняя версия"),
+                                                android.widget.Toast.LENGTH_SHORT
+                                            ).show()
+                                        }
+                                    }.onFailure {
+                                        android.widget.Toast.makeText(
+                                            context,
+                                            Loc.translate("Не удалось проверить обновления"),
+                                            android.widget.Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                }
+                            }
+                        }
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        Icons.Outlined.SystemUpdate,
+                        null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            if (checkingUpdates) "Проверяю…" else "Проверить обновления",
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                        Text(
+                            "Установлена версия $currentVersion",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 11.sp
+                        )
+                    }
+                }
+            }
+
             // Данные
             SettingLabel("Данные")
             SettingCard {
@@ -363,10 +461,7 @@ fun SettingsSheet(onDismiss: () -> Unit, onBurn: () -> Unit) {
             }
 
             Spacer(Modifier.height(16.dp))
-            val versionName = remember {
-                runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }
-                    .getOrNull() ?: "1.4.4"
-            }
+            val versionName = currentVersion
             Text(
                 "Aether Browser $versionName · com.himinima.aetherbrowser",
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),

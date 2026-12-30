@@ -41,6 +41,16 @@ enum class HeaderHoldAction(val id: String, val title: String) {
     }
 }
 
+enum class UpdateFrequency(val id: String) {
+    OFF("off"),
+    DAILY("daily"),
+    WEEKLY("weekly");
+
+    companion object {
+        fun fromId(id: String): UpdateFrequency = entries.firstOrNull { it.id == id } ?: DAILY
+    }
+}
+
 object Settings {
     private lateinit var prefs: SharedPreferences
 
@@ -143,6 +153,18 @@ object Settings {
     var textZoom: Int
         get() = prefs.getInt("text_zoom", 92)
         set(value) { e.putInt("text_zoom", value.coerceIn(70, 130)).apply() }
+
+    var updateFrequency: UpdateFrequency
+        get() = UpdateFrequency.fromId(prefs.getString("update_frequency", UpdateFrequency.DAILY.id) ?: UpdateFrequency.DAILY.id)
+        set(value) { e.putString("update_frequency", value.id).apply() }
+
+    var lastUpdateCheckAt: Long
+        get() = prefs.getLong("update_last_check", 0L)
+        set(value) { e.putLong("update_last_check", value).apply() }
+
+    var dismissedUpdateTag: String
+        get() = prefs.getString("update_dismissed_tag", "") ?: ""
+        set(value) { e.putString("update_dismissed_tag", value).apply() }
 
     fun clearAll() {
         e.clear().apply()
