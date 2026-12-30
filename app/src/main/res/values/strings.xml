@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Aether Browser</string>
+    <string name="tab_home">Главная</string>
+    <string name="search_hint">Поиск или адрес</string>
+    <string name="menu_downloads">Загрузки</string>
+    <string name="menu_history">История</string>
+    <string name="menu_translate">Перевод</string>
+    <string name="menu_settings">Настройки</string>
+    <string name="menu_bookmarks">Закладки</string>
+    <string name="no_internet">Нет интернета</string>
+    <string name="widget_description">Строка поиска Aether</string>
+    <string name="voice_hint">Голосовой ввод</string>
+</resources>
