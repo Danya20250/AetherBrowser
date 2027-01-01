@@ -186,6 +186,11 @@ object AdBlocker {
         "[data-ads]",
         "[id^=\"yandex_rtb\"]",
         "[id^=\"adfox\"]",
+        "[class*=\"adfox\"]",
+        ".tm-ads",
+        ".tm-ads__container",
+        ".header-banner-wrapper",
+        ".header-banner",
         ".ad-banner",
         ".banner-ad"
     ).joinToString(",")
@@ -202,14 +207,57 @@ object AdBlocker {
         val escaped = css.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", " ")
         return """
             (function(){
-              if (window.__aetherCosmetic) return;
-              window.__aetherCosmetic = true;
               try {
-                var s = document.createElement('style');
-                s.type = 'text/css';
-                s.textContent = "$escaped";
-                (document.head || document.documentElement).appendChild(s);
+                if (!window.__aetherCosmetic) {
+                  window.__aetherCosmetic = true;
+                  var s = document.createElement('style');
+                  s.type = 'text/css';
+                  s.textContent = "$escaped";
+                  (document.head || document.documentElement).appendChild(s);
+                }
               } catch (e) {}
+
+              function collapseEmptyAds() {
+                try {
+                  var selectors = [
+                    '[class*="advert"]', '[id*="advert"]', '[class*="adfox"]', '[id*="adfox"]',
+                    '[data-ad]', '[data-ad-slot]', '[data-ad-client]', '[id^="div-gpt-ad"]',
+                    '[id^="google_ads"]', '.tm-ads', '.tm-ads__container',
+                    '.header-banner-wrapper', '.header-banner', '.tm-banner',
+                    '[data-test-id*="ad"]'
+                  ];
+                  var nodes = [];
+                  for (var i = 0; i < selectors.length; i++) {
+                    var list;
+                    try { list = document.querySelectorAll(selectors[i]); } catch (e) { continue; }
+                    for (var j = 0; j < list.length; j++) nodes.push(list[j]);
+                  }
+                  for (var k = 0; k < nodes.length; k++) {
+                    var el = nodes[k];
+                    if (!el || el.__aetherCollapsed) continue;
+                    if (el === document.body || el === document.documentElement) continue;
+                    var text = (el.innerText || el.textContent || '').trim();
+                    if (text.length > 0) continue;
+                    var media = el.querySelectorAll('img,video,canvas,picture');
+                    var hasMedia = false;
+                    for (var m = 0; m < media.length; m++) {
+                      var r = media[m].getBoundingClientRect();
+                      if (r.width > 4 && r.height > 4) { hasMedia = true; break; }
+                    }
+                    if (hasMedia) continue;
+                    el.style.setProperty('display', 'none', 'important');
+                    el.style.setProperty('height', '0', 'important');
+                    el.style.setProperty('min-height', '0', 'important');
+                    el.style.setProperty('margin', '0', 'important');
+                    el.style.setProperty('padding', '0', 'important');
+                    el.__aetherCollapsed = true;
+                  }
+                } catch (e) {}
+              }
+              collapseEmptyAds();
+              setTimeout(collapseEmptyAds, 600);
+              setTimeout(collapseEmptyAds, 1500);
+              setTimeout(collapseEmptyAds, 3000);
             })();
         """.trimIndent()
     }

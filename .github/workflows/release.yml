@@ -18,16 +18,16 @@ jobs:
       - name: Publish GitHub Release with APK
         uses: softprops/action-gh-release@v2
         with:
-          name: Aether Browser 1.10.0
+          name: Aether Browser 1.12.3
           body: |
-            Aether Browser 1.10.0 (68)
+            Aether Browser 1.12.3 (73)
 
-            - Автоматическая проверка обновлений на GitHub: раз в день или раз в неделю
-            - Ручная кнопка «Проверить обновления» в настройках
-            - Диалог обновления с версией, списком изменений и переходом к релизу
-            - Настройки проверки обновлений переведены на RU / EN / ES
-            - Все возможности версии 1.9.0
+            - Полноэкранный выбор интересов с анимированным фоном
+            - Карточки с заголовками статей и реальными ссылками на сайты
+            - Карточки на главной опущены ниже и появляются с анимацией
+            - Пустые рекламные контейнеры схлопываются на Хабре и других сайтах
+            - Все возможности версии 1.10.0
 
-            APK: `AetherBrowser-1.10.0.apk`
-          files: dist/AetherBrowser-1.10.0.apk
+            APK: `AetherBrowser-1.12.3.apk`
+          files: dist/AetherBrowser-1.12.3.apk
           generate_release_notes: true

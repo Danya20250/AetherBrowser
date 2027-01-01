@@ -64,9 +64,10 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 @Composable
-fun OnboardingScreen(onFinish: (String) -> Unit) {
+fun OnboardingScreen(onFinish: (String, Set<Interest>) -> Unit) {
     var step by remember { mutableIntStateOf(0) }
     var nickname by remember { mutableStateOf(Settings.nickname) }
+    var interests by remember { mutableStateOf(emptySet<Interest>()) }
     val keyboard = LocalSoftwareKeyboardController.current
     val focus = remember { FocusRequester() }
 
@@ -133,8 +134,8 @@ fun OnboardingScreen(onFinish: (String) -> Unit) {
                     horizontalArrangement = Arrangement.End,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (step < 2) {
-                        TextButton(onClick = { onFinish(nickname) }) {
+                    if (step < 3) {
+                        TextButton(onClick = { onFinish(nickname, interests) }) {
                             Text(
                                 "Пропустить",
                                 fontSize = 12.sp,
@@ -160,6 +161,12 @@ fun OnboardingScreen(onFinish: (String) -> Unit) {
                             onChange = { nickname = it },
                             focus = focus
                         )
+                        2 -> InterestsStep(
+                            selected = interests,
+                            onToggle = { interest ->
+                                interests = if (interest in interests) interests - interest else interests + interest
+                            }
+                        )
                         else -> FinishStep(nickname)
                     }
                 }
@@ -169,7 +176,7 @@ fun OnboardingScreen(onFinish: (String) -> Unit) {
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    repeat(3) { i ->
+                    repeat(4) { i ->
                         val active = i == step
                         val width by animateFloatAsState(if (active) 24f else 7f, tween(260), label = "dot$i")
                         Box(
@@ -193,7 +200,8 @@ fun OnboardingScreen(onFinish: (String) -> Unit) {
                         when (step) {
                             0 -> step = 1
                             1 -> step = 2
-                            else -> onFinish(nickname)
+                            2 -> step = 3
+                            else -> onFinish(nickname, interests)
                         }
                     },
                     modifier = Modifier.fillMaxWidth().height(54.dp),
@@ -207,6 +215,7 @@ fun OnboardingScreen(onFinish: (String) -> Unit) {
                         text = when (step) {
                             0 -> "Дальше"
                             1 -> "Сохранить имя"
+                            2 -> "Дальше"
                             else -> "Начать"
                         },
                         fontSize = 15.sp,
@@ -434,6 +443,42 @@ private fun NicknameStep(
             fontSize = 11.sp,
             textAlign = TextAlign.Center
         )
+    }
+}
+
+@Composable
+private fun InterestsStep(
+    selected: Set<Interest>,
+    onToggle: (Interest) -> Unit
+) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(top = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            "Что тебе интересно?",
+            color = MaterialTheme.colorScheme.onBackground,
+            fontSize = 28.sp,
+            fontWeight = FontWeight.Medium,
+            textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            "Выбери темы — будем показывать заголовки статей каждый день",
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.58f),
+            fontSize = 13.sp,
+            textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(22.dp))
+        InterestPicker(
+            selected = selected,
+            onToggle = onToggle,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(16.dp))
     }
 }
 

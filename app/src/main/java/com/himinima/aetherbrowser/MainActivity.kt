@@ -51,21 +51,38 @@ class MainActivity : androidx.activity.ComponentActivity() {
             }
             AetherTheme(dark = dark) {
                 var onboardingDone by remember { mutableStateOf(Settings.onboardingDone) }
+                var interestsAsked by remember { mutableStateOf(Settings.interestsAsked) }
                 if (!onboardingDone) {
-                    OnboardingScreen(onFinish = { name ->
+                    OnboardingScreen(onFinish = { name, interests ->
                         Settings.nickname = name
+                        Settings.interests = Interests.encode(interests)
+                        Settings.interestsAsked = true
                         Settings.onboardingDone = true
+                        interestsAsked = true
                         onboardingDone = true
                     })
+                } else if (!interestsAsked) {
+                    InterestSetupScreen(
+                        initial = Interests.parse(Settings.interests),
+                        onDone = { selected ->
+                            Settings.interests = Interests.encode(selected)
+                            Settings.interestsAsked = true
+                            interestsAsked = true
+                        },
+                        onSkip = {
+                            Settings.interestsAsked = true
+                            interestsAsked = true
+                        }
+                    )
                 } else {
-                BrowserRoot(
-                    incomingUrl = incomingUrl,
-                    onConsumeIncoming = { incomingUrl = null },
-                    focusSearch = focusSearchRequest,
-                    onFocusConsumed = { focusSearchRequest = false },
-                    voiceSearch = voiceSearchRequest,
-                    onVoiceConsumed = { voiceSearchRequest = false }
-                )
+                    BrowserRoot(
+                        incomingUrl = incomingUrl,
+                        onConsumeIncoming = { incomingUrl = null },
+                        focusSearch = focusSearchRequest,
+                        onFocusConsumed = { focusSearchRequest = false },
+                        voiceSearch = voiceSearchRequest,
+                        onVoiceConsumed = { voiceSearchRequest = false }
+                    )
                 }
             }
         }

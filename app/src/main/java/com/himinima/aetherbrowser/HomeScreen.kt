@@ -1,6 +1,7 @@
 package com.himinima.aetherbrowser
 
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.LinearEasing
@@ -81,6 +82,9 @@ fun HomeScreen(
     incognito: Boolean = false
 ) {
     val bookmarks = remember(bookmarkVersion) { BookmarkStore.all() }
+    val popularQueries = remember(Loc.current) {
+        PopularQueries.today(Interests.parse(Settings.interests))
+    }
     val nickname = remember { Settings.nickname }
     val myScheme = materialYouScheme()
     val scroll = rememberScrollState()
@@ -280,6 +284,85 @@ fun HomeScreen(
         }
         if (isSnowSeason()) {
             Snowfall(Modifier.fillMaxSize(), snowCount = 46)
+        }
+        PopularQueryStack(
+            queries = popularQueries,
+            onClick = { query -> onOpenUrl(query.url) },
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .navigationBarsPadding()
+                .padding(start = 20.dp, bottom = 72.dp)
+        )
+    }
+}
+
+@Composable
+private fun PopularQueryStack(
+    queries: List<PopularQuery>,
+    onClick: (PopularQuery) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    if (queries.isEmpty()) return
+    var visible by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(90)
+        visible = true
+    }
+    val slideY = with(LocalDensity.current) { 26.dp.toPx() }
+    val slideX = with(LocalDensity.current) { (-18).dp.toPx() }
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        queries.forEachIndexed { index, query ->
+            val progress by animateFloatAsState(
+                targetValue = if (visible) 1f else 0f,
+                animationSpec = tween(
+                    durationMillis = 460,
+                    delayMillis = index * 95,
+                    easing = FastOutSlowInEasing
+                ),
+                label = "popularQuery$index"
+            )
+            Row(
+                modifier = Modifier
+                    .graphicsLayer {
+                        alpha = progress
+                        translationY = (1f - progress) * slideY
+                        translationX = (1f - progress) * slideX
+                        val s = 0.92f + 0.08f * progress
+                        scaleX = s
+                        scaleY = s
+                    }
+                    .widthIn(max = 250.dp)
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.86f))
+                    .border(
+                        1.dp,
+                        MaterialTheme.colorScheme.outline.copy(alpha = 0.24f),
+                        RoundedCornerShape(22.dp)
+                    )
+                    .hapticClickable(onClick = { onClick(query) })
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = interestIcon(query.topic),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(17.dp)
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = query.title,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 2,
+                    lineHeight = 16.sp,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
     }
 }

@@ -166,6 +166,15 @@ object Settings {
         get() = prefs.getString("update_dismissed_tag", "") ?: ""
         set(value) { e.putString("update_dismissed_tag", value).apply() }
 
+    /** Темы интересов, выбранные в онбординге: tech,games,sport... */
+    var interests: String
+        get() = prefs.getString("interests", "") ?: ""
+        set(value) { e.putString("interests", value).apply() }
+
+    var interestsAsked: Boolean
+        get() = prefs.getBoolean("interests_asked", false)
+        set(value) { e.putBoolean("interests_asked", value).apply() }
+
     fun clearAll() {
         e.clear().apply()
     }

@@ -1078,6 +1078,7 @@ private class AetherChromeClient(
     private val controller: TabsController
 ) : WebChromeClient() {
     private val main = Handler(Looper.getMainLooper())
+    private var lastCosmeticProgress = 0
 
     // сайты открывают ссылки через window.open / target=_blank: не теряем такие переходы,
     // а открываем их в новой вкладке браузера. URL забираем через вспомогательный WebView:
@@ -1121,6 +1122,15 @@ private class AetherChromeClient(
     }
 
     override fun onProgressChanged(view: WebView?, newProgress: Int) {
+        // Косметику применяем уже на раннем этапе загрузки, чтобы пустые рекламные
+        // контейнеры не успевали пожить отдельным белым пятном до onPageFinished.
+        val crossedEarly = newProgress >= 30 && lastCosmeticProgress < 30
+        lastCosmeticProgress = newProgress
+        if (crossedEarly && Settings.adBlockEnabled) {
+            runCatching {
+                view?.evaluateJavascript(AdBlocker.cosmeticScript(AdBlocker.cosmeticCss), null)
+            }
+        }
         main.post {
             tab.progress = newProgress
             if (newProgress >= 100 && tab.state == PageState.LOADING) tab.state = PageState.READY
