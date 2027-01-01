@@ -261,8 +261,18 @@ fun BrowserRoot(
     LaunchedEffect(focusSearch) {
         if (focusSearch) {
             showHome = true
+            editingAddress = true
+            toolsOpen = false
+            sheet = Sheet.NONE
             searchFocusTick++
             onFocusConsumed()
+        }
+    }
+
+    LaunchedEffect(editingAddress, searchFocusTick) {
+        if (editingAddress) {
+            delay(140)
+            keyboard?.show()
         }
     }
 
@@ -367,7 +377,15 @@ fun BrowserRoot(
         if (voiceSearch) {
             showHome = true
             onVoiceConsumed()
-            kotlinx.coroutines.delay(200)
+            // На холодном старте окно ещё может быть не в RESUMED — дожидаемся,
+            // иначе запуск распознавания речи молча игнорируется.
+            val lifecycle = (activity as? androidx.activity.ComponentActivity)?.lifecycle
+            withTimeoutOrNull(1800) {
+                while (lifecycle?.currentState?.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED) != true) {
+                    delay(50)
+                }
+            }
+            delay(280)
             startVoice()
         }
     }
@@ -535,6 +553,7 @@ fun BrowserRoot(
                     engine = engine,
                     addressText = addressText,
                     editing = editingAddress,
+                    searchFocusTick = searchFocusTick,
                     onEditingChange = { editingAddress = it },
                     onAddressText = { addressText = it },
                     onSubmit = { submit(addressText) },
@@ -1623,6 +1642,7 @@ private fun TopChrome(
     engine: SearchEngine,
     addressText: String,
     editing: Boolean,
+    searchFocusTick: Int = 0,
     onEditingChange: (Boolean) -> Unit,
     onAddressText: (String) -> Unit,
     onSubmit: () -> Unit,
@@ -1736,6 +1756,7 @@ private fun TopChrome(
                             placeholder = if (showHome) "Поиск в ${engine.title}" else "Поиск или адрес",
                             addressText = addressText,
                             editing = editing,
+                            focusTick = searchFocusTick,
                             onEditingChange = onEditingChange,
                             onAddressText = onAddressText,
                             onSubmit = onSubmit,
@@ -2000,6 +2021,7 @@ private fun AddressField(
     placeholder: String,
     addressText: String,
     editing: Boolean,
+    focusTick: Int = 0,
     onEditingChange: (Boolean) -> Unit,
     onAddressText: (String) -> Unit,
     onSubmit: () -> Unit,
@@ -2013,7 +2035,7 @@ private fun AddressField(
     var hadFocus by remember { mutableStateOf(false) }
     val currentOnEditingChange by rememberUpdatedState(onEditingChange)
 
-    LaunchedEffect(editing) {
+    LaunchedEffect(editing, focusTick) {
         if (editing) {
             hadFocus = false
             // курсор в конце, без выделения всего текста: иначе при входе в поле

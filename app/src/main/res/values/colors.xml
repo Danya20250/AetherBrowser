@@ -14,6 +14,9 @@
     <color name="ic_mascot_eye">#4E8CFF</color>
     <color name="ic_mascot_accent">#7CABFE</color>
     <color name="ic_mascot_blush">#FFA8BA</color>
-    <color name="aether_window_bg">#FF0F1116</color>
+    <color name="aether_window_bg">#FFFAF9F5</color>
+    <color name="aether_start_bg">#FFFAF9F5</color>
     <color name="aether_accent">#FF4E8CFF</color>
+    <color name="widget_text">#FF6E6A63</color>
+    <color name="widget_mic_tint">#FFD97757</color>
 </resources>

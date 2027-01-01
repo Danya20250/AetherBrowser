@@ -12,8 +12,8 @@ android {
         applicationId = "com.himinima.aetherbrowser"
         minSdk = 26
         targetSdk = 36
-        versionCode = 73
-        versionName = "1.12.3"
+        versionCode = 76
+        versionName = "1.13.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

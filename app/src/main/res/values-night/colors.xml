@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_text">#FFB8B5AD</color>
+    <color name="widget_mic_tint">#FFEE9A77</color>
+    <color name="aether_start_bg">#FF262624</color>
+</resources>

@@ -6,14 +6,19 @@ import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
+import com.himinima.aetherbrowser.Loc
 import com.himinima.aetherbrowser.MainActivity
 import com.himinima.aetherbrowser.R
+import com.himinima.aetherbrowser.data.Settings
 
 class AetherSearchWidget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        Loc.init(context)
+        val hint = Loc.translate("Поиск в ${Settings.engine.title}")
         appWidgetIds.forEach { id ->
             val views = RemoteViews(context.packageName, R.layout.widget_search)
+            views.setTextViewText(R.id.widget_hint, hint)
             views.setOnClickPendingIntent(R.id.widget_root, openSearch(context))
             views.setOnClickPendingIntent(R.id.widget_hint, openSearch(context))
             views.setOnClickPendingIntent(R.id.widget_mascot, openSearch(context))
